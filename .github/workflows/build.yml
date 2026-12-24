@@ -1,0 +1,43 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Deps
+        run: npm install --no-audit --no-fund
+      - name: Plateforme
+        run: npx cordova platform add android
+      - name: Icones
+        run: node tools/icons.js
+      - name: Build
+        run: npx cordova build android --debug
+      - name: Rassembler
+        run: cp platforms/android/app/build/outputs/apk/debug/app-debug.apk Voidlink.apk
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Voidlink build ${{ github.run_number }}
+          files: Voidlink.apk
+          make_latest: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voidlink-apk
+          path: Voidlink.apk

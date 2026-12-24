@@ -1,0 +1,26 @@
+{
+  "name": "voidlink",
+  "displayName": "Voidlink",
+  "version": "1.0.0",
+  "description": "Proxy Bedrock local",
+  "author": "Veryn",
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "cordova": "^12.0.0",
+    "cordova-android": "^13.0.0",
+    "cordova-plugin-device": "^2.1.0",
+    "cordova-plugin-statusbar": "^4.0.0",
+    "nodejs-mobile-cordova": "^1.3.0",
+    "sharp": "^0.33.4"
+  },
+  "cordova": {
+    "platforms": ["android"],
+    "plugins": {
+      "cordova-plugin-device": {},
+      "cordova-plugin-statusbar": {},
+      "nodejs-mobile-cordova": {},
+      "voidlink-foreground": {}
+    }
+  }
+}
