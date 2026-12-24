@@ -19,8 +19,7 @@
     "plugins": {
       "cordova-plugin-device": {},
       "cordova-plugin-statusbar": {},
-      "@red-mobile/nodejs-mobile-cordova": {},
-      "voidlink-foreground": {}
+      "@red-mobile/nodejs-mobile-cordova": {}
     }
   }
 }

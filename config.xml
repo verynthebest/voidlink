@@ -14,5 +14,4 @@
   <preference name="StatusBarBackgroundColor" value="#0b0c10" />
   <preference name="StatusBarStyle" value="lightcontent" />
   <preference name="Orientation" value="portrait" />
-  <plugin name="voidlink-foreground" spec="local-plugins/foreground" />
 </widget>

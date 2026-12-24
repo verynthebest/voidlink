@@ -30,6 +30,8 @@ jobs:
         run: cd www/nodejs-project && npm install --no-audit --no-fund
       - name: Plateforme
         run: npx cordova platform add android
+      - name: Plugin premier plan
+        run: npx cordova plugin add ./local-plugins/foreground
       - name: Icones
         run: node tools/icons.js
       - name: Build
