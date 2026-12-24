@@ -30,12 +30,14 @@ jobs:
         run: cd www/nodejs-project && npm install --no-audit --no-fund
       - name: Plateforme
         run: npx cordova platform add android
-      - name: Plugin premier plan
-        run: npx cordova plugin add "$PWD/local-plugins/foreground"
+      - name: Prepare
+        run: npx cordova prepare android
+      - name: Injection android
+        run: node tools/android.js
       - name: Icones
         run: node tools/icons.js
       - name: Build
-        run: npx cordova build android --debug
+        run: npx cordova compile android --debug
       - name: Rassembler
         run: cp platforms/android/app/build/outputs/apk/debug/app-debug.apk Voidlink.apk
       - name: Release
