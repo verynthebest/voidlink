@@ -26,6 +26,8 @@ jobs:
           "$SDKM" "platform-tools" "platforms;android-35" "build-tools;35.0.0" > /dev/null 2>&1 || true
       - name: Deps
         run: npm install --no-audit --no-fund
+      - name: Modules node
+        run: cd www/nodejs-project && npm install --no-audit --no-fund
       - name: Plateforme
         run: npx cordova platform add android
       - name: Icones
