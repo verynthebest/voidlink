@@ -31,7 +31,7 @@ jobs:
       - name: Plateforme
         run: npx cordova platform add android
       - name: Plugin premier plan
-        run: npx cordova plugin add ./local-plugins/foreground
+        run: npx cordova plugin add "$PWD/local-plugins/foreground"
       - name: Icones
         run: node tools/icons.js
       - name: Build

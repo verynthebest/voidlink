@@ -1,0 +1,12 @@
+{
+  "name": "voidlink-foreground",
+  "version": "1.0.0",
+  "description": "Service de premier plan pour garder le proxy actif",
+  "cordova": {
+    "id": "voidlink-foreground",
+    "platforms": ["android"]
+  },
+  "keywords": ["cordova", "foreground", "service"],
+  "author": "Veryn",
+  "license": "MIT"
+}
