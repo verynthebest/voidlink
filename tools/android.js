@@ -2,6 +2,91 @@
 const fs = require('fs')
 const path = require('path')
 
+const SERVICE = `package com.veryn.voidlink;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.os.Build;
+import android.os.IBinder;
+
+public class VoidlinkService extends Service {
+    private static final String CHAN = "voidlink";
+    private static final int ID = 4242;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            NotificationChannel c = new NotificationChannel(CHAN, "Proxy", NotificationManager.IMPORTANCE_LOW);
+            c.setShowBadge(false);
+            nm.createNotificationChannel(c);
+        }
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        String txt = intent != null && intent.getStringExtra("text") != null
+                ? intent.getStringExtra("text") : "Proxy actif";
+
+        Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        PendingIntent pi = PendingIntent.getActivity(this, 0, open,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(this, CHAN) : new Notification.Builder(this);
+        b.setContentTitle("Voidlink")
+         .setContentText(txt)
+         .setSmallIcon(android.R.drawable.stat_sys_upload)
+         .setOngoing(true)
+         .setContentIntent(pi);
+
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(ID, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        } else {
+            startForeground(ID, b.build());
+        }
+        return START_STICKY;
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) { return null; }
+}
+`
+
+const PLUGIN = `package com.veryn.voidlink;
+
+import android.content.Intent;
+import android.os.Build;
+import org.apache.cordova.CallbackContext;
+import org.apache.cordova.CordovaPlugin;
+
+public class VoidlinkFG extends CordovaPlugin {
+    @Override
+    public boolean execute(String action, org.json.JSONArray args, CallbackContext cb) {
+        Intent i = new Intent(cordova.getActivity(), VoidlinkService.class);
+        if (action.equals("start")) {
+            try { i.putExtra("text", args.getString(0)); } catch (Exception ignored) {}
+            if (Build.VERSION.SDK_INT >= 26) cordova.getActivity().startForegroundService(i);
+            else cordova.getActivity().startService(i);
+            cb.success();
+            return true;
+        }
+        if (action.equals("stop")) {
+            cordova.getActivity().stopService(i);
+            cb.success();
+            return true;
+        }
+        return false;
+    }
+}
+`
+
 const plat = path.join(process.cwd(), 'platforms', 'android')
 if (!fs.existsSync(plat)) {
   console.log('plateforme android absente')
@@ -11,10 +96,8 @@ if (!fs.existsSync(plat)) {
 const main = path.join(plat, 'app', 'src', 'main')
 const javaDir = path.join(main, 'java', 'com', 'veryn', 'voidlink')
 fs.mkdirSync(javaDir, { recursive: true })
-
-for (const f of ['VoidlinkService.java', 'VoidlinkFG.java']) {
-  fs.copyFileSync(path.join(process.cwd(), 'local-plugins', 'foreground', 'src', 'android', f), path.join(javaDir, f))
-}
+fs.writeFileSync(path.join(javaDir, 'VoidlinkService.java'), SERVICE)
+fs.writeFileSync(path.join(javaDir, 'VoidlinkFG.java'), PLUGIN)
 
 const manPath = path.join(main, 'AndroidManifest.xml')
 let man = fs.readFileSync(manPath, 'utf8')
@@ -43,4 +126,4 @@ if (!cfg.includes('VoidlinkFG')) {
 }
 fs.writeFileSync(cfgPath, cfg)
 
-console.log('service et feature injectes')
+console.log('service, manifeste et feature injectes')
