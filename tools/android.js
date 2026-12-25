@@ -126,4 +126,30 @@ if (!cfg.includes('VoidlinkFG')) {
 }
 fs.writeFileSync(cfgPath, cfg)
 
+for (const f of ['www/index.html', 'www/js/app.js', 'www/img/logo.svg', 'www/nodejs-project/main.js']) {
+  if (!fs.existsSync(path.join(process.cwd(), f))) console.log('MANQUANT : ' + f)
+}
+
 console.log('service, manifeste et feature injectes')
+
+;(async () => {
+  try {
+    const sharp = require('sharp')
+    const sizes = {
+      'mipmap-mdpi': 48, 'mipmap-hdpi': 72, 'mipmap-xhdpi': 96,
+      'mipmap-xxhdpi': 144, 'mipmap-xxxhdpi': 192
+    }
+    const src = path.join(process.cwd(), 'www', 'img', 'logo.svg')
+    if (!fs.existsSync(src)) throw new Error('logo absent')
+    for (const [dir, size] of Object.entries(sizes)) {
+      const out = path.join(main, 'res', dir)
+      fs.mkdirSync(out, { recursive: true })
+      const buf = await sharp(src, { density: 600 }).resize(size, size).png().toBuffer()
+      fs.writeFileSync(path.join(out, 'ic_launcher.png'), buf)
+      fs.writeFileSync(path.join(out, 'ic_launcher_round.png'), buf)
+    }
+    console.log('icones ok')
+  } catch (e) {
+    console.log('icones ignorees : ' + e.message)
+  }
+})()

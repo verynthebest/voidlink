@@ -34,8 +34,6 @@ jobs:
         run: npx cordova prepare android
       - name: Injection android
         run: node tools/android.js
-      - name: Icones
-        run: node tools/icons.js
       - name: Build
         run: npx cordova compile android --debug
       - name: Rassembler
