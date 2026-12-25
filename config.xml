@@ -5,6 +5,9 @@
   <description>Proxy Bedrock local</description>
   <author email="veryn@localhost" href="#">Veryn</author>
   <content src="index.html" />
+  <preference name="scheme" value="file" />
+  <preference name="hostname" value="" />
+  <preference name="BackgroundColor" value="0xff0b0c10" />
   <allow-intent href="http://*/*" />
   <allow-intent href="https://*/*" />
   <preference name="AndroidXEnabled" value="true" />
