@@ -41,7 +41,7 @@ function bootInner () {
   nodejs.channel.on('message', onNode)
   setTimeout(function () {
     try {
-      nodejs.start('main.js', function (err) {
+      nodejs.start('test.js', function (err) {
         if (err) banner('moteur : ' + err)
         else log('moteur demarre')
       }, { redirectOutputToLogcat: true })
