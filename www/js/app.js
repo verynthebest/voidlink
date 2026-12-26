@@ -3,9 +3,23 @@ const waiters = new Map()
 let seq = 0
 let msaUrl = 'https://www.microsoft.com/link'
 
+function banner (t) {
+  const b = document.getElementById('err')
+  if (!b) return
+  b.style.display = 'block'
+  b.textContent = String(t)
+}
+
+window.onerror = function (m, src, line) { banner(m + ' ligne ' + line); return false }
+window.addEventListener('unhandledrejection', function (e) { banner('promesse : ' + e.reason) })
+
 document.addEventListener('deviceready', boot, false)
 
 function boot () {
+  try { bootInner() } catch (e) { banner('demarrage : ' + e.message) }
+}
+
+function bootInner () {
   document.querySelectorAll('nav a').forEach(a => {
     a.onclick = e => { e.preventDefault(); show(a.dataset.tab) }
   })
@@ -24,7 +38,9 @@ function boot () {
   $('#go-mail').onclick = () => openUrl('mailto:pro.lunarisminecraft@gmail.com')
 
   nodejs.channel.on('message', onNode)
-  nodejs.start('main.js')
+  setTimeout(function () {
+    try { nodejs.start('main.js') } catch (e) { banner('moteur : ' + e.message) }
+  }, 700)
 
   rpc('status').then(refresh).catch(() => {})
   loadAccounts()
