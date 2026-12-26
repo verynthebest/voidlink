@@ -19,6 +19,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Inventaire
+        run: |
+          git ls-files | sort
+          ls -la www || true
       - name: SDK
         run: |
           SDKM="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
