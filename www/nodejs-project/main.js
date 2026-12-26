@@ -1,12 +1,28 @@
 const cordova = require('cordova-bridge')
 const channel = cordova.channel
-const fs = require('fs')
-const path = require('path')
-const store = require('./store')
-const supa = require('./supa')
 
 function send (t) {
   try { channel.send(JSON.stringify({ event: 'log', data: t })) } catch (e) {}
+}
+
+process.on('unhandledRejection', e => send('rejet : ' + e))
+process.on('uncaughtException', e => send('exception : ' + e))
+
+const fs = require('fs')
+const path = require('path')
+
+let store, supa
+try {
+  store = require('./store')
+  send('stockage ok')
+} catch (e) {
+  send('ECHEC stockage : ' + e.message)
+}
+try {
+  supa = require('./supa')
+  send('reseau ok')
+} catch (e) {
+  send('ECHEC reseau : ' + e.message)
 }
 
 function reply (id, ok, data) {
@@ -31,22 +47,32 @@ const handlers = {
   'accounts:list' () { return store.accounts() },
 
   async 'auth:login' () {
+    send('appui recu')
     const id = 'acc' + Date.now().toString(36)
     const dir = path.join(store.profilesDir(), id)
     fs.mkdirSync(dir, { recursive: true })
 
-    send('auth demarree')
-    const { Authflow } = require('prismarine-auth')
-    send('auth chargee')
+    let Authflow
+    try {
+      Authflow = require('prismarine-auth').Authflow
+      send('module auth charge')
+    } catch (e) {
+      send('ECHEC module auth : ' + e.message)
+      throw e
+    }
 
     const flow = new Authflow(id, dir, {
       authTitle: 'MinecraftNintendoSwitch',
       flow: 'msa',
-      onMsaCode: d => event('msa', d)
+      onMsaCode: d => {
+        send('code recu : ' + d.user_code)
+        event('msa', d)
+      }
     })
 
+    send('demande du code')
     await flow.getXboxToken()
-    send('auth validee')
+    send('connexion validee')
 
     const list = store.accounts()
     const acc = { id, name: 'Compte ' + (list.length + 1) }
@@ -135,5 +161,3 @@ channel.on('message', async raw => {
   }
 })
 
-process.on('unhandledRejection', e => console.log('rejet', e))
-process.on('uncaughtException', e => console.log('exception', e))
