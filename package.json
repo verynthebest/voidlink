@@ -9,12 +9,14 @@
   "devDependencies": {
     "cordova": "^12.0.0",
     "cordova-android": "^13.0.0",
+    "cordova-plugin-inappbrowser": "^6.0.0",
     "@red-mobile/nodejs-mobile-cordova": "3.4.2",
     "sharp": "^0.33.4"
   },
   "cordova": {
     "platforms": ["android"],
     "plugins": {
+      "cordova-plugin-inappbrowser": {},
       "@red-mobile/nodejs-mobile-cordova": {}
     }
   }

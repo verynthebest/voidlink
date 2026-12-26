@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c10">
+<title>Voidlink</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header>
+  <img src="img/logo.svg" alt="">
+  <h1>Voidlink<small>proxy bedrock</small></h1>
+</header>
+
+<main>
+  <section class="tab on" id="t-serveur">
+    <div class="card">
+      <h2>Connexion</h2>
+      <label>adresse du serveur</label>
+      <input id="host" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label>port</label>
+      <input id="port" value="19132" inputmode="numeric">
+      <p class="hint" id="active-acc">aucun compte selectionne</p>
+      <button class="primary" id="go">Demarrer le proxy</button>
+      <button class="danger" id="stop" disabled>Arreter</button>
+    </div>
+    <div class="card">
+      <h2>Serveurs enregistres</h2>
+      <div id="srv-list"></div>
+      <button class="ghost" id="srv-add">Enregistrer l'adresse saisie</button>
+    </div>
+    <div class="card">
+      <h2>Journal</h2>
+      <pre id="log">pret.</pre>
+    </div>
+  </section>
+
+  <section class="tab" id="t-comptes">
+    <div class="card">
+      <h2>Compte utilise</h2>
+      <div id="acc-list"></div>
+      <button id="acc-add">Se connecter avec Microsoft</button>
+    </div>
+    <div class="card" id="msa-card" style="display:none">
+      <h2>Connexion Microsoft</h2>
+      <p class="hint">Ouvre la page et saisis ce code. La fenetre se ferme des que c'est valide.</p>
+      <div class="code" id="msa-code">------</div>
+      <button class="primary" id="msa-open">Ouvrir la page Microsoft</button>
+      <button class="ghost" id="msa-copy">Copier le code</button>
+      <p class="hint" id="msa-state">en attente...</p>
+    </div>
+  </section>
+
+  <section class="tab" id="t-spoof">
+    <div class="card">
+      <h2>Spoofer</h2>
+      <p class="hint">Un bannissement vise l'identifiant de ton appareil. En generer un nouveau te permet de revenir sans changer de compte. Le changement est immediat et s'applique a la prochaine connexion.</p>
+      <div class="big" id="spoof-current">aucun identifiant actif</div>
+      <button class="primary" id="spoof-new">Spoofer mon appareil</button>
+    </div>
+    <div class="card">
+      <h2>Historique</h2>
+      <div id="spoof-list"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-aide">
+    <div class="card">
+      <h2>Commandes</h2>
+      <pre id="help"></pre>
+    </div>
+    <div class="card">
+      <h2>Besoin d'aide</h2>
+      <p class="hint">Un bug, une commande qui ne repond pas, une question : le Discord va plus vite. Le mail est la pour le reste.</p>
+      <button class="primary" id="go-discord">Rejoindre le Discord</button>
+      <button class="ghost" id="go-mail">pro.lunarisminecraft@gmail.com</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <a href="#" class="on" data-tab="serveur">Serveur</a>
+  <a href="#" data-tab="comptes">Comptes</a>
+  <a href="#" data-tab="spoof">Spoofer</a>
+  <a href="#" data-tab="aide">Aide</a>
+</nav>
+
+<script src="cordova.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

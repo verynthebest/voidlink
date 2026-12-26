@@ -34,6 +34,8 @@ module.exports = {
   get installId () { return data.installId },
   accounts () { return data.accounts || [] },
   setAccounts (list) { data.accounts = list; save() },
+  servers () { return data.servers || [] },
+  setServers (list) { data.servers = list; save() },
   spoofs () { return data.spoofs || [] },
   setSpoofs (list) { data.spoofs = list; save() },
   activeSpoof () { return data.activeSpoof || null },
