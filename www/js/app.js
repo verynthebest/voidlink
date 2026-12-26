@@ -2,7 +2,7 @@ const $ = s => document.querySelector(s)
 const waiters = new Map()
 let seq = 0
 let msaUrl = 'https://www.microsoft.com/link'
-const START_NODE = false
+const START_NODE = true
 
 function banner (t) {
   const b = document.getElementById('err')
@@ -39,13 +39,16 @@ function bootInner () {
   $('#go-mail').onclick = () => openUrl('mailto:pro.lunarisminecraft@gmail.com')
 
   nodejs.channel.on('message', onNode)
-  if (START_NODE) {
-    setTimeout(function () {
-      try { nodejs.start('main.js') } catch (e) { banner('moteur : ' + e.message) }
-    }, 700)
-  } else {
-    log('moteur desactive')
-  }
+  setTimeout(function () {
+    try {
+      nodejs.start('main.js', function (err) {
+        if (err) banner('moteur : ' + err)
+        else log('moteur demarre')
+      }, { redirectOutputToLogcat: true })
+    } catch (e) {
+      banner('moteur : ' + e.message)
+    }
+  }, 700)
 
   rpc('status').then(refresh).catch(() => {})
   loadAccounts()

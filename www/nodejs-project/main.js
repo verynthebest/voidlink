@@ -1,11 +1,27 @@
-const fs = require('fs')
-const path = require('path')
-const Session = require('./proxy')
-const store = require('./store')
-const supa = require('./supa')
-
 const cordova = require('cordova-bridge')
 const channel = cordova.channel
+
+function send (o) {
+  try { channel.send(JSON.stringify(o)) } catch (e) {}
+}
+
+send({ event: 'log', data: 'demarrage du moteur' })
+
+let fs, path, Session, store, supa
+
+try {
+  fs = require('fs')
+  path = require('path')
+  send({ event: 'log', data: 'modules de base ok' })
+  store = require('./store')
+  send({ event: 'log', data: 'stockage ok' })
+  supa = require('./supa')
+  Session = require('./proxy')
+  send({ event: 'log', data: 'proxy ok' })
+} catch (e) {
+  send({ event: 'error', data: 'chargement : ' + e.message })
+  throw e
+}
 
 let session = null
 
@@ -30,6 +46,7 @@ const handlers = {
     const id = 'acc' + Date.now().toString(36)
     const dir = path.join(store.profilesDir(), id)
     fs.mkdirSync(dir, { recursive: true })
+    send({ event: 'log', data: 'auth prete' })
 
     const { Authflow } = require('prismarine-auth')
     const flow = new Authflow(id, dir, {
@@ -121,6 +138,8 @@ channel.on('message', async raw => {
     reply(msg.id, false, e.message)
   }
 })
+
+send({ event: 'log', data: 'moteur pret' })
 
 process.on('unhandledRejection', e => console.log('rejet', e))
 process.on('uncaughtException', e => console.log('exception', e))
