@@ -77,6 +77,15 @@ public class VoidlinkFG extends CordovaPlugin {
             cb.success();
             return true;
         }
+        if (action.equals("open")) {
+            try {
+                Intent v = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(args.getString(0)));
+                v.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                cordova.getActivity().startActivity(v);
+            } catch (Exception ignored) {}
+            cb.success();
+            return true;
+        }
         if (action.equals("stop")) {
             cordova.getActivity().stopService(i);
             cb.success();

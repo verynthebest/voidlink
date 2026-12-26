@@ -85,7 +85,7 @@ function fgStart (t) { cordova.exec(null, null, 'VoidlinkFG', 'start', [t]) }
 function fgStop () { cordova.exec(null, null, 'VoidlinkFG', 'stop', []) }
 
 function openUrl (u) {
-  try { cordova.InAppBrowser.open(u, '_system') } catch (e) { window.open(u, '_system') }
+  try { cordova.exec(null, null, 'VoidlinkFG', 'open', [u]) } catch (e) { log('lien : ' + u) }
 }
 
 function copyText (t) {
