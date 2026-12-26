@@ -2,6 +2,7 @@ const $ = s => document.querySelector(s)
 const waiters = new Map()
 let seq = 0
 let msaUrl = 'https://www.microsoft.com/link'
+const START_NODE = false
 
 function banner (t) {
   const b = document.getElementById('err')
@@ -38,9 +39,13 @@ function bootInner () {
   $('#go-mail').onclick = () => openUrl('mailto:pro.lunarisminecraft@gmail.com')
 
   nodejs.channel.on('message', onNode)
-  setTimeout(function () {
-    try { nodejs.start('main.js') } catch (e) { banner('moteur : ' + e.message) }
-  }, 700)
+  if (START_NODE) {
+    setTimeout(function () {
+      try { nodejs.start('main.js') } catch (e) { banner('moteur : ' + e.message) }
+    }, 700)
+  } else {
+    log('moteur desactive')
+  }
 
   rpc('status').then(refresh).catch(() => {})
   loadAccounts()
@@ -81,8 +86,8 @@ function onNode (raw) {
   m.ok ? w.res(m.data) : w.rej(new Error(m.data))
 }
 
-function fgStart (t) { cordova.exec(null, null, 'VoidlinkFG', 'start', [t]) }
-function fgStop () { cordova.exec(null, null, 'VoidlinkFG', 'stop', []) }
+function fgStart (t) { try { cordova.exec(null, null, 'VoidlinkFG', 'start', [t]) } catch (e) { log('service : ' + e.message) } }
+function fgStop () { try { cordova.exec(null, null, 'VoidlinkFG', 'stop', []) } catch (e) {} }
 
 function openUrl (u) {
   try { cordova.exec(null, null, 'VoidlinkFG', 'open', [u]) } catch (e) { log('lien : ' + u) }
