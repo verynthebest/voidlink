@@ -59,7 +59,7 @@ const handlers = {
 
     const flow = new Authflow(id, dir, {
       authTitle: 'MinecraftNintendoSwitch',
-      flow: 'msa',
+      flow: 'live',
       onMsaCode: d => {
         send('code recu : ' + d.user_code)
         event('msa', d)

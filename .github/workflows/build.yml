@@ -32,6 +32,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Modules node
         run: cd www/nodejs-project && npm install --no-audit --no-fund
+      - name: Modules installes
+        run: ls www/nodejs-project/node_modules | wc -l && ls www/nodejs-project/node_modules | grep -c prismarine
       - name: Plateforme
         run: npx cordova platform add android
       - name: Plugins
