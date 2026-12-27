@@ -34,6 +34,20 @@ jobs:
         run: cd www/nodejs-project && npm install --no-audit --no-fund
       - name: Modules installes
         run: ls www/nodejs-project/node_modules | wc -l && ls www/nodejs-project/node_modules | grep -c prismarine
+      - name: Allegement
+        run: |
+          cd www/nodejs-project/node_modules
+          find . -name '*.md' -delete
+          find . -name '*.d.ts' -delete
+          find . -name '*.map' -delete
+          find . -type d \( -name test -o -name tests -o -name docs -o -name .github \) -prune -exec rm -rf {} +
+          MD=minecraft-data/minecraft-data/data
+          if [ -d "$MD/bedrock" ]; then
+            find "$MD/bedrock" -mindepth 1 -maxdepth 1 -type d ! -name '1.21.90' -exec rm -rf {} +
+            rm -rf "$MD/pc"
+          fi
+          du -sh .
+          find . -type f | wc -l
       - name: Plateforme
         run: npx cordova platform add android
       - name: Plugins

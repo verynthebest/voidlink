@@ -162,6 +162,13 @@ if (!cfg.includes('VoidlinkFG')) {
 }
 fs.writeFileSync(cfgPath, cfg)
 
+const gradlePath = path.join(plat, 'app', 'build.gradle')
+let gradle = fs.readFileSync(gradlePath, 'utf8')
+if (!gradle.includes('abiFilters')) {
+  gradle += "\nandroid {\n    defaultConfig {\n        ndk { abiFilters 'arm64-v8a' }\n    }\n}\n"
+  fs.writeFileSync(gradlePath, gradle)
+}
+
 console.log('service, manifeste et feature injectes')
 
 ;(async () => {
