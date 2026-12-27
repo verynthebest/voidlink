@@ -40,12 +40,17 @@ jobs:
           find . -name '*.md' -delete
           find . -name '*.d.ts' -delete
           find . -name '*.map' -delete
-          find . -type d \( -name test -o -name tests -o -name docs -o -name .github \) -prune -exec rm -rf {} +
+          find . -name '*.ts' ! -name '*.d.ts' -delete
+          find . -type d \( -name test -o -name tests -o -name docs -o -name .github -o -name examples -o -name benchmark \) -prune -exec rm -rf {} +
           MD=minecraft-data/minecraft-data/data
-          if [ -d "$MD/bedrock" ]; then
+          if [ -d "$MD" ]; then
+            find "$MD" -mindepth 1 -maxdepth 1 ! -name 'dataPaths.json' ! -name 'bedrock' -exec rm -rf {} +
             find "$MD/bedrock" -mindepth 1 -maxdepth 1 -type d ! -name '1.21.90' -exec rm -rf {} +
-            rm -rf "$MD/pc"
           fi
+          echo '--- plus gros dossiers ---'
+          du -sh */ 2>/dev/null | sort -hr | head -15
+          echo '--- plus gros fichiers ---'
+          find . -type f -printf '%s %p\n' | sort -rn | head -15
           du -sh .
           find . -type f | wc -l
       - name: Plateforme
@@ -64,6 +69,8 @@ jobs:
         run: |
           du -h Voidlink.apk
           find www/nodejs-project/node_modules -type f | wc -l
+      - name: Contenu apk
+        run: unzip -l Voidlink.apk | sort -rn | head -25
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
