@@ -220,6 +220,7 @@ class Session extends EventEmitter {
       host: this.opts.host,
       port: this.opts.port,
       version: C.VERSION,
+      raknetBackend: 'jsp-raknet',
       username: this.opts.account.id,
       authTitle: 'MinecraftNintendoSwitch',
       profilesFolder: this.opts.profilesDir,
@@ -246,6 +247,7 @@ class Session extends EventEmitter {
       host: '0.0.0.0',
       port: C.PORT_LOCAL,
       version: C.VERSION,
+      raknetBackend: 'jsp-raknet',
       offline: true,
       maxPlayers: 1
     })

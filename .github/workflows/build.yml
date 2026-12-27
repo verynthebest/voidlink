@@ -31,12 +31,13 @@ jobs:
       - name: Deps
         run: npm install --no-audit --no-fund
       - name: Modules node
-        run: cd www/nodejs-project && npm install --no-audit --no-fund
+        run: cd www/nodejs-project && npm install --no-optional --no-audit --no-fund
       - name: Modules installes
         run: ls www/nodejs-project/node_modules | wc -l && ls www/nodejs-project/node_modules | grep -c prismarine
       - name: Allegement
         run: |
           cd www/nodejs-project/node_modules
+          rm -rf raknet-native raknet-node nethernet ws
           find . -name '*.md' -delete
           find . -name '*.d.ts' -delete
           find . -name '*.map' -delete
@@ -44,13 +45,13 @@ jobs:
           find . -type d \( -name test -o -name tests -o -name __tests__ -o -name docs -o -name .github -o -name examples -o -name benchmark \) -prune -exec rm -rf {} +
           MD=minecraft-data/minecraft-data/data
           if [ -d "$MD/bedrock" ]; then
-            find "$MD/bedrock" -mindepth 1 -maxdepth 1 -type d ! -name '1.21*' -exec rm -rf {} +
+            if [ -d "$MD/bedrock/1.21.90" ]; then KEEP=1.21.90; else KEEP=$(ls "$MD/bedrock" | tail -1); fi
+            find "$MD/bedrock" -mindepth 1 -maxdepth 1 -type d ! -name "$KEEP" -exec rm -rf {} +
             find "$MD" -mindepth 1 -maxdepth 1 ! -name 'dataPaths.json' ! -name 'bedrock' -exec rm -rf {} +
-            echo "versions gardees :"; ls "$MD/bedrock"
+            echo "version gardee : $KEEP"
           fi
-          echo "=== TOP DOSSIERS ==="
+          echo "=== TOP ==="
           du -sh */ 2>/dev/null | sort -hr | head -8
-          echo "=== TOTAL ==="
           du -sh .
           find . -type f | wc -l
       - name: Plateforme
