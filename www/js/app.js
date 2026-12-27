@@ -39,15 +39,16 @@ function bootInner () {
   $('#go-mail').onclick = () => openUrl('mailto:pro.lunarisminecraft@gmail.com')
 
   nodejs.channel.on('message', onNode)
+  rpc('status').then(refresh).catch(() => {})
+  loadAccounts()
+  loadServers()
+  loadSpoofs()
+
   setTimeout(function () {
     try {
       nodejs.start('main.js', function (err) {
-        if (err) return banner('moteur : ' + err)
-        log('moteur demarre')
-        rpc('status').then(refresh).catch(() => {})
-        loadAccounts()
-        loadServers()
-        loadSpoofs()
+        if (err) banner('moteur : ' + err)
+        else log('moteur demarre')
       }, { redirectOutputToLogcat: true })
     } catch (e) {
       banner('moteur : ' + e.message)

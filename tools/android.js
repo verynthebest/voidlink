@@ -141,6 +141,9 @@ for (const p of perms) {
     man = man.replace('<application', '<uses-permission android:name="android.permission.' + p + '" />\n    <application')
   }
 }
+if (!man.includes('largeHeap')) {
+  man = man.replace('<application', '<application android:largeHeap="true"')
+}
 if (!man.includes('VoidlinkService')) {
   man = man.replace('</application>',
     '  <service android:name=".VoidlinkService" android:exported="false" android:foregroundServiceType="specialUse">\n' +
