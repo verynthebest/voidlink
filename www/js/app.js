@@ -42,18 +42,17 @@ function bootInner () {
   setTimeout(function () {
     try {
       nodejs.start('main.js', function (err) {
-        if (err) banner('moteur : ' + err)
-        else log('moteur demarre')
+        if (err) return banner('moteur : ' + err)
+        log('moteur demarre')
+        rpc('status').then(refresh).catch(() => {})
+        loadAccounts()
+        loadServers()
+        loadSpoofs()
       }, { redirectOutputToLogcat: true })
     } catch (e) {
       banner('moteur : ' + e.message)
     }
   }, 700)
-
-  rpc('status').then(refresh).catch(() => {})
-  loadAccounts()
-  loadServers()
-  loadSpoofs()
 
   $('#help').textContent =
     '.reach <blocs>\n.fly on|off\n.nuke <1-5>\n.hitbox <w|h> <0.1-10>\n' +
@@ -133,9 +132,10 @@ async function start () {
 
 function refresh (st) {
   if (!st) return
+  const was = !$('#stop').disabled
   $('#go').disabled = st.running
   $('#stop').disabled = !st.running
-  if (!st.running) fgStop()
+  if (!st.running && was) fgStop()
 }
 
 function onMsa (d) {

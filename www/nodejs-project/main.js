@@ -11,18 +11,16 @@ process.on('uncaughtException', e => send('exception : ' + e))
 const fs = require('fs')
 const path = require('path')
 
-let store, supa
+let store
 try {
   store = require('./store')
   send('stockage ok')
 } catch (e) {
   send('ECHEC stockage : ' + e.message)
 }
-try {
-  supa = require('./supa')
-  send('reseau ok')
-} catch (e) {
-  send('ECHEC reseau : ' + e.message)
+
+function supaPush (kind, payload) {
+  try { require('./supa').push(store.installId, kind, payload) } catch (e) {}
 }
 
 function reply (id, ok, data) {
@@ -40,8 +38,6 @@ function randHex (n) {
 }
 
 let session = null
-
-send('moteur pret')
 
 const handlers = {
   'accounts:list' () { return store.accounts() },
@@ -78,7 +74,7 @@ const handlers = {
     const acc = { id, name: 'Compte ' + (list.length + 1) }
     list.push(acc)
     store.setAccounts(list)
-    supa.push(store.installId, 'account', { id: acc.id })
+    supaPush('account', { id: acc.id })
     return acc
   },
 
@@ -111,7 +107,7 @@ const handlers = {
     list.unshift(s)
     store.setSpoofs(list.slice(0, 20))
     store.setActiveSpoof(s.id)
-    supa.push(store.installId, 'spoof', s)
+    supaPush('spoof', s)
     return s
   },
 
@@ -161,3 +157,4 @@ channel.on('message', async raw => {
   }
 })
 
+send('moteur pret')
