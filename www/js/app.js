@@ -83,7 +83,7 @@ function bootInner () {
       nodejs.start('main.js', function (err) {
         if (err) { persist('moteur erreur ' + err); banner('moteur : ' + err) }
         else { persist('moteur demarre'); log('moteur demarre') }
-      }, { redirectOutputToLogcat: true })
+      }, { redirectOutputToLogcat: false })
     } catch (e) {
       persist('moteur exception ' + e.message)
       banner('moteur : ' + e.message)

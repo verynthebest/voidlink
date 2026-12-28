@@ -2,5 +2,9 @@
   "name": "voidlink-core",
   "version": "1.0.0",
   "private": true,
-  "main": "main.js"
+  "main": "main.js",
+  "dependencies": {
+    "bedrock-protocol": "3.40.0",
+    "prismarine-auth": "^2.7.0"
+  }
 }

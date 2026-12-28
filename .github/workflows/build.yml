@@ -32,18 +32,30 @@ jobs:
         run: |
           mkdir -p www/nodejs-project
           npx esbuild core/main.js --bundle --platform=node --target=node18 --format=cjs \
-            --external:cordova-bridge --external:minecraft-data \
+            --external:cordova-bridge --external:bedrock-protocol --external:minecraft-data \
+            --external:prismarine-auth --external:prismarine-nbt/zigzag \
             --external:raknet-native --external:raknet-node \
             --outfile=www/nodejs-project/main.js
           node --check www/nodejs-project/main.js
-      - name: Donnees
+      - name: Deps mobile
+        run: cd www/nodejs-project && npm install --no-optional --no-audit --no-fund
+      - name: Allegement
         run: |
-          D=www/nodejs-project/node_modules/minecraft-data/minecraft-data/data
-          mkdir -p "$D/bedrock"
-          cp core/node_modules/minecraft-data/minecraft-data/data/dataPaths.json "$D/"
-          cp -r core/node_modules/minecraft-data/minecraft-data/data/bedrock/1.21.90 "$D/bedrock/"
-          du -sh www/nodejs-project
-          find www/nodejs-project -type f | wc -l
+          cd www/nodejs-project/node_modules
+          rm -rf raknet-native raknet-node nethernet ws
+          find . -name '*.md' -delete
+          find . -name '*.d.ts' -delete
+          find . -name '*.map' -delete
+          find . -name '*.ts' ! -name '*.d.ts' -delete
+          find . -type d \( -name test -o -name tests -o -name __tests__ -o -name docs -o -name .github -o -name examples \) -prune -exec rm -rf {} +
+          MD=minecraft-data/minecraft-data/data
+          if [ -d "$MD/bedrock" ]; then
+            find "$MD/bedrock" -mindepth 1 -maxdepth 1 -type d ! -name '1.21.90' -exec rm -rf {} +
+            find "$MD" -mindepth 1 -maxdepth 1 ! -name 'dataPaths.json' ! -name 'bedrock' -exec rm -rf {} +
+          fi
+          cd ..
+          du -sh .
+          find . -type f | wc -l
       - name: Plateforme
         run: npx cordova platform add android
       - name: Prepare
