@@ -3,6 +3,7 @@ const channel = cordova.channel
 
 function send (t) {
   try { channel.send(JSON.stringify({ event: 'log', data: t })) } catch (e) {}
+  try { if (LOG) fs.appendFileSync(LOG, t + '\n') } catch (e) {}
 }
 
 process.on('unhandledRejection', e => send('rejet : ' + e))
@@ -14,10 +15,21 @@ const path = require('path')
 let store
 try {
   store = require('./store')
-  send('stockage ok')
 } catch (e) {
   send('ECHEC stockage : ' + e.message)
 }
+
+const LOG = store ? path.join(store.DATA, 'crash.log') : null
+
+try {
+  if (LOG && fs.existsSync(LOG)) {
+    const old = fs.readFileSync(LOG, 'utf8').split('\n').filter(Boolean).slice(-25).join('\n')
+    fs.writeFileSync(LOG, '')
+    if (old) channel.send(JSON.stringify({ event: 'log', data: '--- session precedente ---\n' + old }))
+  }
+} catch (e) {}
+
+if (store) send('stockage ok')
 
 function supaPush (kind, payload) {
   try { require('./supa').push(store.installId, kind, payload) } catch (e) {}

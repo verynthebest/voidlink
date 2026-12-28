@@ -4,6 +4,7 @@
   "private": true,
   "main": "main.js",
   "dependencies": {
-    "bedrock-protocol": "3.40.0"
+    "bedrock-protocol": "3.40.0",
+    "prismarine-auth": "^2.7.0"
   }
 }

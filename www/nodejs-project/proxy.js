@@ -36,6 +36,7 @@ class Session extends EventEmitter {
       off: { x: 0, z: 0 },
       nudged: false,
       dropMove: false,
+      invOpen: false,
       runtimeId: 0
     }
     this.up = null
@@ -235,6 +236,8 @@ class Session extends EventEmitter {
       const n = meta.name
       if (SKIP_DOWN.has(n)) return
       if (n === 'start_game' && data.runtime_entity_id) this.state.runtimeId = data.runtime_entity_id
+      if (n === 'container_open') this.state.invOpen = true
+      if (n === 'container_close') this.state.invOpen = false
       if (n === 'move_player' && this.state.dropMove) {
         this.state.dropMove = false
         return
