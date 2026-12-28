@@ -34,6 +34,13 @@ function bootInner () {
     localStorage.setItem('runlog', '')
     const el = document.getElementById('log')
     if (el && prev) el.textContent = '--- session precedente ---' + prev + '\n--- session en cours ---'
+    if (prev) {
+      const b = document.getElementById('err')
+      if (b) {
+        b.style.display = 'block'
+        b.textContent = 'SESSION PRECEDENTE :' + prev
+      }
+    }
   } catch (e) {}
 
   document.querySelectorAll('nav a').forEach(a => {
