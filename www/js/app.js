@@ -4,7 +4,15 @@ let seq = 0
 let msaUrl = 'https://www.microsoft.com/link'
 const START_NODE = true
 
+function persist (t) {
+  try {
+    const prev = localStorage.getItem('runlog') || ''
+    localStorage.setItem('runlog', (prev + '\n' + t).slice(-2000))
+  } catch (e) {}
+}
+
 function banner (t) {
+  persist('ERREUR ' + t)
   const b = document.getElementById('err')
   if (!b) return
   b.style.display = 'block'
@@ -21,6 +29,15 @@ function boot () {
 }
 
 function bootInner () {
+  try {
+    const prev = (localStorage.getItem('runlog') || '').slice(-900)
+    localStorage.setItem('runlog', '')
+    if (prev) {
+      const el = document.getElementById('log')
+      if (el) el.textContent = '--- session precedente ---' + prev + '\n--- session en cours ---'
+    }
+  } catch (e) {}
+  persist('boot')
   document.querySelectorAll('nav a').forEach(a => {
     a.onclick = e => { e.preventDefault(); show(a.dataset.tab) }
   })
@@ -47,8 +64,8 @@ function bootInner () {
   setTimeout(function () {
     try {
       nodejs.start('main.js', function (err) {
-        if (err) banner('moteur : ' + err)
-        else log('moteur demarre')
+        if (err) { persist('moteur erreur ' + err); banner('moteur : ' + err) }
+        else { persist('moteur demarre'); log('moteur demarre') }
       }, { redirectOutputToLogcat: true })
     } catch (e) {
       banner('moteur : ' + e.message)
