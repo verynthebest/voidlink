@@ -2,7 +2,8 @@ const $ = s => document.querySelector(s)
 const waiters = new Map()
 let seq = 0
 let msaUrl = 'https://www.microsoft.com/link'
-const START_NODE = true
+
+document.addEventListener('deviceready', boot, false)
 
 function persist (t) {
   try {
@@ -22,9 +23,8 @@ function banner (t) {
 window.onerror = function (m, src, line) { banner(m + ' ligne ' + line); return false }
 window.addEventListener('unhandledrejection', function (e) { banner('promesse : ' + e.reason) })
 
-document.addEventListener('deviceready', boot, false)
-
 function boot () {
+  persist('boot')
   try { bootInner() } catch (e) { banner('demarrage : ' + e.message) }
 }
 
@@ -32,12 +32,10 @@ function bootInner () {
   try {
     const prev = (localStorage.getItem('runlog') || '').slice(-900)
     localStorage.setItem('runlog', '')
-    if (prev) {
-      const el = document.getElementById('log')
-      if (el) el.textContent = '--- session precedente ---' + prev + '\n--- session en cours ---'
-    }
+    const el = document.getElementById('log')
+    if (el && prev) el.textContent = '--- session precedente ---' + prev + '\n--- session en cours ---'
   } catch (e) {}
-  persist('boot')
+
   document.querySelectorAll('nav a').forEach(a => {
     a.onclick = e => { e.preventDefault(); show(a.dataset.tab) }
   })
@@ -55,28 +53,33 @@ function bootInner () {
   $('#go-discord').onclick = () => openUrl('https://discord.gg/EnTeNSVrj')
   $('#go-mail').onclick = () => openUrl('mailto:pro.lunarisminecraft@gmail.com')
 
-  nodejs.channel.on('message', onNode)
+  try { nodejs.channel.on('message', onNode) } catch (e) { banner('canal : ' + e.message) }
+
   rpc('status').then(refresh).catch(() => {})
   loadAccounts()
   loadServers()
   loadSpoofs()
-
-  setTimeout(function () {
-    try {
-      nodejs.start('main.js', function (err) {
-        if (err) { persist('moteur erreur ' + err); banner('moteur : ' + err) }
-        else { persist('moteur demarre'); log('moteur demarre') }
-      }, { redirectOutputToLogcat: true })
-    } catch (e) {
-      banner('moteur : ' + e.message)
-    }
-  }, 700)
 
   $('#help').textContent =
     '.reach <blocs>\n.fly on|off\n.nuke <1-5>\n.hitbox <w|h> <0.1-10>\n' +
     '.autoclick on|off <cps>\n.nv on|off\n.speed on|off <1-10>\n.phase on|off\n' +
     '.jetpack on|off\n.haste on|off <1-10>\n.eject\n.spam on|off <message>\n' +
     '.automine on|off\n.instantbreak on|off\n.lag on|off'
+
+  persist('avant moteur')
+  log('demarrage du moteur dans 2 s')
+  setTimeout(function () {
+    persist('lancement moteur')
+    try {
+      nodejs.start('main.js', function (err) {
+        if (err) { persist('moteur erreur ' + err); banner('moteur : ' + err) }
+        else { persist('moteur demarre'); log('moteur demarre') }
+      }, { redirectOutputToLogcat: true })
+    } catch (e) {
+      persist('moteur exception ' + e.message)
+      banner('moteur : ' + e.message)
+    }
+  }, 2500)
 }
 
 function show (tab) {
@@ -97,9 +100,9 @@ function onNode (raw) {
   let m
   try { m = JSON.parse(raw) } catch (e) { return }
   if (m.event === 'msa') return onMsa(m.data)
-  if (m.event === 'error') return log('erreur : ' + m.data)
+  if (m.event === 'error') { persist('erreur ' + m.data); return log('erreur : ' + m.data) }
   if (m.event === 'ready') return log('proxy pret sur 127.0.0.1:19132')
-  if (m.event === 'log') return log(m.data)
+  if (m.event === 'log') { persist(m.data); return log(m.data) }
   const w = waiters.get(m.id)
   if (!w) return
   waiters.delete(m.id)
