@@ -2,6 +2,7 @@ const $ = s => document.querySelector(s)
 const waiters = new Map()
 let seq = 0
 let msaUrl = 'https://www.microsoft.com/link'
+const START_NODE = false
 
 document.addEventListener('deviceready', boot, false)
 
@@ -74,6 +75,7 @@ function bootInner () {
     '.automine on|off\n.instantbreak on|off\n.lag on|off'
 
   persist('avant moteur')
+  if (!START_NODE) { log('moteur desactive (test)'); return }
   log('demarrage du moteur dans 2 s')
   setTimeout(function () {
     persist('lancement moteur')
