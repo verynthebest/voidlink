@@ -19,10 +19,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Inventaire
-        run: |
-          git ls-files | sort
-          ls -la www || true
       - name: SDK
         run: |
           SDKM="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
@@ -30,34 +26,26 @@ jobs:
           "$SDKM" "platform-tools" "platforms;android-35" "build-tools;35.0.0" > /dev/null 2>&1 || true
       - name: Deps
         run: npm install --no-audit --no-fund
-      - name: Modules node
-        run: cd www/nodejs-project && npm install --no-optional --no-audit --no-fund
-      - name: Modules installes
-        run: ls www/nodejs-project/node_modules | wc -l && ls www/nodejs-project/node_modules | grep -c prismarine
-      - name: Allegement
+      - name: Deps coeur
+        run: cd core && npm install --no-optional --no-audit --no-fund
+      - name: Compilation moteur
         run: |
-          cd www/nodejs-project/node_modules
-          rm -rf raknet-native raknet-node nethernet ws
-          find . -name '*.md' -delete
-          find . -name '*.d.ts' -delete
-          find . -name '*.map' -delete
-          find . -name '*.ts' ! -name '*.d.ts' -delete
-          find . -type d \( -name test -o -name tests -o -name __tests__ -o -name docs -o -name .github -o -name examples -o -name benchmark \) -prune -exec rm -rf {} +
-          MD=minecraft-data/minecraft-data/data
-          if [ -d "$MD/bedrock" ]; then
-            if [ -d "$MD/bedrock/1.21.90" ]; then KEEP=1.21.90; else KEEP=$(ls "$MD/bedrock" | tail -1); fi
-            find "$MD/bedrock" -mindepth 1 -maxdepth 1 -type d ! -name "$KEEP" -exec rm -rf {} +
-            find "$MD" -mindepth 1 -maxdepth 1 ! -name 'dataPaths.json' ! -name 'bedrock' -exec rm -rf {} +
-            echo "version gardee : $KEEP"
-          fi
-          echo "=== TOP ==="
-          du -sh */ 2>/dev/null | sort -hr | head -8
-          du -sh .
-          find . -type f | wc -l
+          mkdir -p www/nodejs-project
+          npx esbuild core/main.js --bundle --platform=node --target=node18 --format=cjs \
+            --external:cordova-bridge --external:minecraft-data \
+            --external:raknet-native --external:raknet-node \
+            --outfile=www/nodejs-project/main.js
+          node --check www/nodejs-project/main.js
+      - name: Donnees
+        run: |
+          D=www/nodejs-project/node_modules/minecraft-data/minecraft-data/data
+          mkdir -p "$D/bedrock"
+          cp core/node_modules/minecraft-data/minecraft-data/data/dataPaths.json "$D/"
+          cp -r core/node_modules/minecraft-data/minecraft-data/data/bedrock/1.21.90 "$D/bedrock/"
+          du -sh www/nodejs-project
+          find www/nodejs-project -type f | wc -l
       - name: Plateforme
         run: npx cordova platform add android
-      - name: Plugins
-        run: npx cordova plugin list
       - name: Prepare
         run: npx cordova prepare android
       - name: Injection android
@@ -67,11 +55,7 @@ jobs:
       - name: Rassembler
         run: cp platforms/android/app/build/outputs/apk/debug/app-debug.apk Voidlink.apk
       - name: Taille
-        run: |
-          du -h Voidlink.apk
-          find www/nodejs-project/node_modules -type f | wc -l
-      - name: Contenu apk
-        run: unzip -l Voidlink.apk | sort -rn | head -25
+        run: du -h Voidlink.apk
       - name: Release
         uses: softprops/action-gh-release@v2
         with:

@@ -6,3 +6,6 @@ data/
 *.apk
 *.keystore
 local.properties
+www/nodejs-project/main.js
+www/nodejs-project/node_modules/
+core/node_modules/

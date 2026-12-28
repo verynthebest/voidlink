@@ -2,7 +2,7 @@ const $ = s => document.querySelector(s)
 const waiters = new Map()
 let seq = 0
 let msaUrl = 'https://www.microsoft.com/link'
-const START_NODE = false
+const START_NODE = true
 
 document.addEventListener('deviceready', boot, false)
 
