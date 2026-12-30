@@ -1,6 +1,7 @@
-// Injecte le service de premier plan, les assets et les icones.
 const fs = require('fs')
 const path = require('path')
+
+function w (p, c) { fs.writeFileSync(p, c) }
 
 const SERVICE = `package com.veryn.voidlink;
 
@@ -63,26 +64,47 @@ const PLUGIN = `package com.veryn.voidlink;
 
 import android.content.Intent;
 import android.os.Build;
+import android.widget.Toast;
+import java.io.File;
+import java.io.FileWriter;
 import org.apache.cordova.CallbackContext;
+import org.apache.cordova.CordovaInterface;
 import org.apache.cordova.CordovaPlugin;
+import org.apache.cordova.CordovaWebView;
 
 public class VoidlinkFG extends CordovaPlugin {
+    public static void trace (android.content.Context c, String t) {
+        try { Toast.makeText(c, t, Toast.LENGTH_LONG).show(); } catch (Exception e) {}
+        try {
+            File f = new File(c.getExternalFilesDir(null), "trace.txt");
+            FileWriter fw = new FileWriter(f, true);
+            fw.write(System.currentTimeMillis() + " " + t + "\\n");
+            fw.close();
+        } catch (Exception e) {}
+    }
+
+    @Override
+    public void initialize (CordovaInterface c, CordovaWebView w) {
+        super.initialize(c, w);
+        trace(c.getActivity(), "0 plugin initialise");
+    }
+
     @Override
     public boolean execute(String action, org.json.JSONArray args, CallbackContext cb) {
         Intent i = new Intent(cordova.getActivity(), VoidlinkService.class);
-        if (action.equals("start")) {
-            try { i.putExtra("text", args.getString(0)); } catch (Exception ignored) {}
-            if (Build.VERSION.SDK_INT >= 26) cordova.getActivity().startForegroundService(i);
-            else cordova.getActivity().startService(i);
-            cb.success();
-            return true;
-        }
         if (action.equals("open")) {
             try {
                 Intent v = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(args.getString(0)));
                 v.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 cordova.getActivity().startActivity(v);
             } catch (Exception ignored) {}
+            cb.success();
+            return true;
+        }
+        if (action.equals("start")) {
+            try { i.putExtra("text", args.getString(0)); } catch (Exception ignored) {}
+            if (Build.VERSION.SDK_INT >= 26) cordova.getActivity().startForegroundService(i);
+            else cordova.getActivity().startService(i);
             cb.success();
             return true;
         }
@@ -96,6 +118,27 @@ public class VoidlinkFG extends CordovaPlugin {
 }
 `
 
+const ACTIVITY = `package com.veryn.voidlink;
+
+import android.os.Bundle;
+import org.apache.cordova.CordovaActivity;
+
+public class MainActivity extends CordovaActivity {
+    @Override
+    public void onCreate (Bundle savedInstanceState) {
+        VoidlinkFG.trace(this, "1 ecran cree");
+        super.onCreate(savedInstanceState);
+        VoidlinkFG.trace(this, "2 cordova initialise");
+        Bundle extras = getIntent().getExtras();
+        if (extras != null && extras.getBoolean("cdvStartInBackground", false)) {
+            moveTaskToBack(true);
+        }
+        loadUrl(launchUrl);
+        VoidlinkFG.trace(this, "3 page chargee");
+    }
+}
+`
+
 const plat = path.join(process.cwd(), 'platforms', 'android')
 if (!fs.existsSync(plat)) {
   console.log('plateforme android absente')
@@ -105,8 +148,9 @@ if (!fs.existsSync(plat)) {
 const main = path.join(plat, 'app', 'src', 'main')
 const javaDir = path.join(main, 'java', 'com', 'veryn', 'voidlink')
 fs.mkdirSync(javaDir, { recursive: true })
-fs.writeFileSync(path.join(javaDir, 'VoidlinkService.java'), SERVICE)
-fs.writeFileSync(path.join(javaDir, 'VoidlinkFG.java'), PLUGIN)
+w(path.join(javaDir, 'VoidlinkService.java'), SERVICE)
+w(path.join(javaDir, 'VoidlinkFG.java'), PLUGIN)
+w(path.join(javaDir, 'MainActivity.java'), ACTIVITY)
 
 const srcWww = path.join(process.cwd(), 'www')
 const assets = path.join(main, 'assets', 'www')
@@ -121,7 +165,6 @@ function copyDir (from, to) {
     else fs.copyFileSync(a, b)
   }
 }
-
 copyDir(srcWww, assets)
 
 for (const f of ['index.html', 'js/app.js', 'css/app.css', 'img/logo.svg']) {
@@ -130,7 +173,6 @@ for (const f of ['index.html', 'js/app.js', 'css/app.css', 'img/logo.svg']) {
     process.exit(1)
   }
 }
-console.log('assets copies')
 
 const manPath = path.join(main, 'AndroidManifest.xml')
 let man = fs.readFileSync(manPath, 'utf8')
@@ -159,8 +201,7 @@ if (!cfg.includes('VoidlinkFG')) {
 }
 fs.writeFileSync(cfgPath, cfg)
 
-
-console.log('service, manifeste et feature injectes')
+console.log('injection terminee')
 
 ;(async () => {
   try {
