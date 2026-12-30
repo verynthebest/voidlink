@@ -158,8 +158,13 @@ if (!cfg.includes('VoidlinkFG')) {
   cfg = cfg.replace('</widget>',
     '  <feature name="VoidlinkFG">\n' +
     '    <param name="android-package" value="com.veryn.voidlink.VoidlinkFG" />\n' +
+    '    <param name="onload" value="false" />\n' +
     '  </feature>\n</widget>')
 }
+cfg = cfg.replace('<feature name="NodeJS">',
+  '<feature name="NodeJS">\n    <param name="onload" value="false" />')
+cfg = cfg.replace('<feature name="NodeJS">\n    <param name="onload" value="false" />\n    <param name="onload" value="false" />',
+  '<feature name="NodeJS">\n    <param name="onload" value="false" />')
 fs.writeFileSync(cfgPath, cfg)
 
 const gradlePath = path.join(plat, 'app', 'build.gradle')
