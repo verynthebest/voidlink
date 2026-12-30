@@ -141,9 +141,6 @@ for (const p of perms) {
     man = man.replace('<application', '<uses-permission android:name="android.permission.' + p + '" />\n    <application')
   }
 }
-if (!man.includes('largeHeap')) {
-  man = man.replace('<application', '<application android:largeHeap="true"')
-}
 if (!man.includes('VoidlinkService')) {
   man = man.replace('</application>',
     '  <service android:name=".VoidlinkService" android:exported="false" android:foregroundServiceType="specialUse">\n' +
@@ -158,21 +155,10 @@ if (!cfg.includes('VoidlinkFG')) {
   cfg = cfg.replace('</widget>',
     '  <feature name="VoidlinkFG">\n' +
     '    <param name="android-package" value="com.veryn.voidlink.VoidlinkFG" />\n' +
-    '    <param name="onload" value="false" />\n' +
     '  </feature>\n</widget>')
 }
-cfg = cfg.replace('<feature name="NodeJS">',
-  '<feature name="NodeJS">\n    <param name="onload" value="false" />')
-cfg = cfg.replace('<feature name="NodeJS">\n    <param name="onload" value="false" />\n    <param name="onload" value="false" />',
-  '<feature name="NodeJS">\n    <param name="onload" value="false" />')
 fs.writeFileSync(cfgPath, cfg)
 
-const gradlePath = path.join(plat, 'app', 'build.gradle')
-let gradle = fs.readFileSync(gradlePath, 'utf8')
-if (!gradle.includes('abiFilters')) {
-  gradle += "\nandroid {\n    defaultConfig {\n        ndk { abiFilters 'arm64-v8a' }\n    }\n}\n"
-  fs.writeFileSync(gradlePath, gradle)
-}
 
 console.log('service, manifeste et feature injectes')
 
