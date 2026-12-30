@@ -120,21 +120,52 @@ public class VoidlinkFG extends CordovaPlugin {
 
 const ACTIVITY = `package com.veryn.voidlink;
 
+import android.content.Context;
 import android.os.Bundle;
+import android.widget.Toast;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import org.apache.cordova.CordovaActivity;
 
 public class MainActivity extends CordovaActivity {
+    static void write (Context c, String t) {
+        try { Toast.makeText(c, t, Toast.LENGTH_SHORT).show(); } catch (Exception e) {}
+        try {
+            File f = new File(c.getExternalFilesDir(null), "trace.txt");
+            FileWriter w = new FileWriter(f, true);
+            w.write(t + "\n");
+            w.close();
+        } catch (Exception e) {}
+    }
+
+    @Override
+    protected void attachBaseContext (Context base) {
+        super.attachBaseContext(base);
+        write(this, "--- lancement ---");
+        final Thread.UncaughtExceptionHandler def = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            public void uncaughtException (Thread t, Throwable e) {
+                StringWriter sw = new StringWriter();
+                e.printStackTrace(new PrintWriter(sw));
+                write(MainActivity.this, "CRASH " + t.getName() + "\n" + sw.toString());
+                if (def != null) def.uncaughtException(t, e);
+            }
+        });
+    }
+
     @Override
     public void onCreate (Bundle savedInstanceState) {
-        VoidlinkFG.trace(this, "1 ecran cree");
+        write(this, "1 ecran cree");
         super.onCreate(savedInstanceState);
-        VoidlinkFG.trace(this, "2 cordova initialise");
+        write(this, "2 cordova initialise");
         Bundle extras = getIntent().getExtras();
         if (extras != null && extras.getBoolean("cdvStartInBackground", false)) {
             moveTaskToBack(true);
         }
         loadUrl(launchUrl);
-        VoidlinkFG.trace(this, "3 page chargee");
+        write(this, "3 page chargee");
     }
 }
 `
