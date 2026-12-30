@@ -25,24 +25,6 @@ window.onerror = function (m, src, line) { banner(m + ' ligne ' + line); return 
 window.addEventListener('unhandledrejection', function (e) { banner('promesse : ' + e.reason) })
 
 function boot () {
-  persist('boot')
-  try { bootInner() } catch (e) { banner('demarrage : ' + e.message) }
-}
-
-function bootInner () {
-  try {
-    const prev = (localStorage.getItem('runlog') || '').slice(-900)
-    localStorage.setItem('runlog', '')
-    const el = document.getElementById('log')
-    if (el && prev) el.textContent = '--- session precedente ---' + prev + '\n--- session en cours ---'
-    if (prev) {
-      const b = document.getElementById('err')
-      if (b) {
-        b.style.display = 'block'
-        b.textContent = 'SESSION PRECEDENTE :' + prev
-      }
-    }
-  } catch (e) {}
 
   document.querySelectorAll('nav a').forEach(a => {
     a.onclick = e => { e.preventDefault(); show(a.dataset.tab) }
@@ -74,21 +56,16 @@ function bootInner () {
     '.jetpack on|off\n.haste on|off <1-10>\n.eject\n.spam on|off <message>\n' +
     '.automine on|off\n.instantbreak on|off\n.lag on|off'
 
-  persist('avant moteur')
-  if (!START_NODE) { log('moteur desactive (test)'); return }
-  log('demarrage du moteur dans 2 s')
   setTimeout(function () {
-    persist('lancement moteur')
     try {
       nodejs.start('main.js', function (err) {
-        if (err) { persist('moteur erreur ' + err); banner('moteur : ' + err) }
-        else { persist('moteur demarre'); log('moteur demarre') }
+        if (err) banner('moteur : ' + err)
+        else log('moteur demarre')
       }, { redirectOutputToLogcat: false })
     } catch (e) {
-      persist('moteur exception ' + e.message)
       banner('moteur : ' + e.message)
     }
-  }, 2500)
+  }, 700)
 }
 
 function show (tab) {
@@ -109,9 +86,9 @@ function onNode (raw) {
   let m
   try { m = JSON.parse(raw) } catch (e) { return }
   if (m.event === 'msa') return onMsa(m.data)
-  if (m.event === 'error') { persist('erreur ' + m.data); return log('erreur : ' + m.data) }
+  if (m.event === 'error') return log('erreur : ' + m.data)
   if (m.event === 'ready') return log('proxy pret sur 127.0.0.1:19132')
-  if (m.event === 'log') { persist(m.data); return log(m.data) }
+  if (m.event === 'log') return log(m.data)
   const w = waiters.get(m.id)
   if (!w) return
   waiters.delete(m.id)
