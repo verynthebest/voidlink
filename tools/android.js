@@ -135,7 +135,7 @@ public class MainActivity extends CordovaActivity {
         try {
             File f = new File(getExternalFilesDir(null), "trace.txt");
             FileWriter w = new FileWriter(f, true);
-            w.write(t + "\n");
+            w.write(t + "\\n");
             w.close();
         } catch (Exception e) {}
     }
@@ -150,7 +150,7 @@ public class MainActivity extends CordovaActivity {
             public void uncaughtException (Thread th, Throwable ex) {
                 StringWriter sw = new StringWriter();
                 ex.printStackTrace(new PrintWriter(sw));
-                self.write("CRASH\n" + sw.toString());
+                self.write("CRASH\\n" + sw.toString());
                 if (def != null) def.uncaughtException(th, ex);
             }
         });
