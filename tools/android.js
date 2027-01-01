@@ -130,10 +130,10 @@ import java.io.StringWriter;
 import org.apache.cordova.CordovaActivity;
 
 public class MainActivity extends CordovaActivity {
-    static void write (Context c, String t) {
-        try { Toast.makeText(c, t, Toast.LENGTH_SHORT).show(); } catch (Exception e) {}
+    private void write (String t) {
+        try { Toast.makeText(this, t, Toast.LENGTH_SHORT).show(); } catch (Exception e) {}
         try {
-            File f = new File(c.getExternalFilesDir(null), "trace.txt");
+            File f = new File(getExternalFilesDir(null), "trace.txt");
             FileWriter w = new FileWriter(f, true);
             w.write(t + "\n");
             w.close();
@@ -143,29 +143,30 @@ public class MainActivity extends CordovaActivity {
     @Override
     protected void attachBaseContext (Context base) {
         super.attachBaseContext(base);
-        write(this, "--- lancement ---");
+        write("--- lancement ---");
+        final MainActivity self = this;
         final Thread.UncaughtExceptionHandler def = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
-            public void uncaughtException (Thread t, Throwable e) {
+            public void uncaughtException (Thread th, Throwable ex) {
                 StringWriter sw = new StringWriter();
-                e.printStackTrace(new PrintWriter(sw));
-                write(MainActivity.this, "CRASH " + t.getName() + "\n" + sw.toString());
-                if (def != null) def.uncaughtException(t, e);
+                ex.printStackTrace(new PrintWriter(sw));
+                self.write("CRASH\n" + sw.toString());
+                if (def != null) def.uncaughtException(th, ex);
             }
         });
     }
 
     @Override
     public void onCreate (Bundle savedInstanceState) {
-        write(this, "1 ecran cree");
+        write("1 ecran cree");
         super.onCreate(savedInstanceState);
-        write(this, "2 cordova initialise");
+        write("2 cordova initialise");
         Bundle extras = getIntent().getExtras();
         if (extras != null && extras.getBoolean("cdvStartInBackground", false)) {
             moveTaskToBack(true);
         }
         loadUrl(launchUrl);
-        write(this, "3 page chargee");
+        write("3 page chargee");
     }
 }
 `
