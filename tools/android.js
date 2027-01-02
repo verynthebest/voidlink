@@ -146,6 +146,7 @@ public class MainActivity extends CordovaActivity {
         try { Toast.makeText(this, t, Toast.LENGTH_SHORT).show(); } catch (Exception e) {}
         writeTo(getExternalFilesDir(null), t);
         writeTo(getFilesDir(), t);
+        writeTo(getExternalMediaDirs().length > 0 ? getExternalMediaDirs()[0] : null, t);
         writeTo(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), t);
     }
 
