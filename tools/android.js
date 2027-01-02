@@ -188,11 +188,16 @@ if (!fs.existsSync(plat)) {
 }
 
 const main = path.join(plat, 'app', 'src', 'main')
-const javaDir = path.join(main, 'java', 'com', 'veryn', 'voidlink')
+const manPath0 = path.join(main, 'AndroidManifest.xml')
+const pkgMatch = fs.readFileSync(manPath0, 'utf8').match(/package="([^"]+)"/)
+const PKG = pkgMatch ? pkgMatch[1] : 'com.veryn.voidlink'
+console.log('PAQUET REEL : ' + PKG)
+const javaDir = path.join(main, 'java', ...PKG.split('.'))
 fs.mkdirSync(javaDir, { recursive: true })
-w(path.join(javaDir, 'VoidlinkService.java'), SERVICE)
-w(path.join(javaDir, 'VoidlinkFG.java'), PLUGIN)
-w(path.join(javaDir, 'MainActivity.java'), ACTIVITY)
+const fix = c => c.replace(/^package .*;$/m, 'package ' + PKG + ';')
+w(path.join(javaDir, 'VoidlinkService.java'), fix(SERVICE))
+w(path.join(javaDir, 'VoidlinkFG.java'), fix(PLUGIN))
+w(path.join(javaDir, 'MainActivity.java'), fix(ACTIVITY))
 
 const srcWww = path.join(process.cwd(), 'www')
 const assets = path.join(main, 'assets', 'www')
@@ -238,7 +243,7 @@ let cfg = fs.readFileSync(cfgPath, 'utf8')
 if (!cfg.includes('VoidlinkFG')) {
   cfg = cfg.replace('</widget>',
     '  <feature name="VoidlinkFG">\n' +
-    '    <param name="android-package" value="com.veryn.voidlink.VoidlinkFG" />\n' +
+    '    <param name="android-package" value="' + PKG + '.VoidlinkFG" />\n' +
     '  </feature>\n</widget>')
 }
 fs.writeFileSync(cfgPath, cfg)

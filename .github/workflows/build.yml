@@ -64,7 +64,8 @@ jobs:
         run: node tools/android.js
       - name: Manifeste
         run: |
-          grep -n "activity" platforms/android/app/src/main/AndroidManifest.xml | head -20
+          grep -n "package=" platforms/android/app/src/main/AndroidManifest.xml | head -3
+grep -n "activity" platforms/android/app/src/main/AndroidManifest.xml | head -20
           ls -la platforms/android/app/src/main/java/com/veryn/voidlink/
           sed -n '1,20p' platforms/android/app/src/main/java/com/veryn/voidlink/MainActivity.java
       - name: Build
