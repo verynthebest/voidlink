@@ -62,6 +62,11 @@ jobs:
         run: npx cordova prepare android
       - name: Injection android
         run: node tools/android.js
+      - name: Manifeste
+        run: |
+          grep -n "activity" platforms/android/app/src/main/AndroidManifest.xml | head -20
+          ls -la platforms/android/app/src/main/java/com/veryn/voidlink/
+          sed -n '1,20p' platforms/android/app/src/main/java/com/veryn/voidlink/MainActivity.java
       - name: Build
         run: |
           npx cordova compile android --debug > build.log 2>&1 || true

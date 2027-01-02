@@ -122,6 +122,7 @@ const ACTIVITY = `package com.veryn.voidlink;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Environment;
 import android.widget.Toast;
 import java.io.File;
 import java.io.FileWriter;
@@ -130,14 +131,22 @@ import java.io.StringWriter;
 import org.apache.cordova.CordovaActivity;
 
 public class MainActivity extends CordovaActivity {
-    private void write (String t) {
-        try { Toast.makeText(this, t, Toast.LENGTH_SHORT).show(); } catch (Exception e) {}
+    static void writeTo (File base, String t) {
         try {
-            File f = new File(getExternalFilesDir(null), "trace.txt");
-            FileWriter w = new FileWriter(f, true);
+            if (base == null) return;
+            File d = new File(base, "voidlink");
+            d.mkdirs();
+            FileWriter w = new FileWriter(new File(d, "trace.txt"), true);
             w.write(t + "\\n");
             w.close();
         } catch (Exception e) {}
+    }
+
+    private void write (String t) {
+        try { Toast.makeText(this, t, Toast.LENGTH_SHORT).show(); } catch (Exception e) {}
+        writeTo(getExternalFilesDir(null), t);
+        writeTo(getFilesDir(), t);
+        writeTo(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), t);
     }
 
     @Override
